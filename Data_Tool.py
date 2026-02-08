@@ -354,8 +354,6 @@ def main():
 
     canvas.pack(side="left", fill="both", expand=True)
     scrollbar.pack(side="right", fill="y")
-
-    lbl.bind("<Button-1>", lambda e: on_select_files(frm, canvas, scrollable_frame))
     # ----------------------------------------------
 
     # --- Convert + Close Buttons ---
