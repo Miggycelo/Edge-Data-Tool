@@ -1,4 +1,5 @@
 import os
+import sys
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
@@ -198,7 +199,8 @@ def main() -> None:
 
     root = tk.Tk()
     root.title("Excel Delay Analyzer")
-    logo_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Logo.ico")
+    bundle_dir = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    logo_path = os.path.join(bundle_dir, "Logo.ico")
     if os.path.exists(logo_path):
         root.iconbitmap(logo_path)
     root.geometry("1180x760")

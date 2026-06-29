@@ -70,7 +70,7 @@ def handle_files(file_paths, results_frame, canvas, inner_frame):
             lbl.pack(side="left", fill="x", expand=True)
 
             # --- Graph Button ---
-            def plot_data(d=delays):
+            def plot_data(d=delays, source_file=file_path):
                 global events_data
                 if d is None or d.empty:
                     messagebox.showinfo("Graph", "No data available for plotting.")
@@ -135,7 +135,7 @@ def handle_files(file_paths, results_frame, canvas, inner_frame):
                                 # optional: drop helper column
                                 df.drop(columns="__epoch_s", inplace=True)
                 # Add title from filename
-                plt.title(f"{os.path.basename(file_path)}", fontsize=12, fontweight="bold")
+                plt.title(f"{os.path.basename(source_file)}", fontsize=12, fontweight="bold")
 
                 plt.xlabel("Record Time")
                 plt.ylabel("Data (minutes delay)")
@@ -152,10 +152,12 @@ def handle_files(file_paths, results_frame, canvas, inner_frame):
                 try:
                     with open(f, "r") as jf:
                         rows = json.load(jf)
-                    json_to_excel.create_dynamic_excel_file(
-                        rows, ["STATUS", "EVENT", "RAW_DATA"]
+                    output_path = json_to_excel.create_dynamic_excel_file(
+                        rows,
+                        ["STATUS", "EVENT", "RAW_DATA"],
+                        output_directory=os.path.dirname(f),
                     )
-                    messagebox.showinfo("Success", f"Excel file created")
+                    messagebox.showinfo("Success", f"Excel file created:\n{output_path}")
                 except Exception as e:
                     messagebox.showerror("Error", str(e))
 
@@ -188,7 +190,9 @@ def convert_all(inner_frame):
             with open(f, "r") as jf:
                 rows = json.load(jf)
             json_to_excel.create_dynamic_excel_file(
-                rows, ["STATUS", "EVENT", "RAW_DATA"]
+                rows,
+                ["STATUS", "EVENT", "RAW_DATA"],
+                output_directory=os.path.dirname(f),
             )
             summary_tool.summarize_json(
                 f,
@@ -361,7 +365,7 @@ def main():
                                  command=lambda: convert_all(scrollable_frame))
     convert_all_btn.pack(pady=5)
 
-    close_btn = ttk.Button(frm, text="Close", command=root.quit)
+    close_btn = ttk.Button(frm, text="Close", command=root.destroy)
     close_btn.pack(pady=5)
     # -------------------------------
 

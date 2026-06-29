@@ -4,7 +4,7 @@ import uuid
 from io import BytesIO
 import xlsxwriter
 
-def create_dynamic_excel_file(all_rows, types):
+def create_dynamic_excel_file(all_rows, types, output_directory=None):
     assumed_device_serial_id = None
     output = BytesIO()
     workbook = xlsxwriter.Workbook(output)
@@ -119,9 +119,11 @@ def create_dynamic_excel_file(all_rows, types):
     else:
         filename = "monitor_load_" + str(uuid.uuid4()) + ".xlsx"
 
-    with open(filename, 'wb') as f:
+    output_path = os.path.join(output_directory or os.getcwd(), filename)
+    with open(output_path, 'wb') as f:
         f.write(output.read())
-    print(f"Excel file saved as: {filename}")
+    print(f"Excel file saved as: {output_path}")
+    return output_path
 
 
 def main():

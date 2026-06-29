@@ -1,6 +1,6 @@
 
 __pycache__/
-dist/
-build/
+dist*/
+build*/
 *.exe
 *.spec
