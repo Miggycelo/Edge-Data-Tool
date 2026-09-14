@@ -8,12 +8,17 @@
   --accent: #0f766e;
   --accent-dark: #0b544e;
   --accent-soft: #e6f5f3;
-  --delay: #e0522f;
-  --delay-soft: #fdece6;
-  --missing: #b8860b;
-  --missing-soft: #fbf3dd;
-  --event: #7c3aed;
-  --event-soft: #f2ebfe;
+  /* Status colors: "delay" and "missing data" are severity states (like the chart's
+     annotations), not arbitrary categories, so they use fixed warning/critical hues
+     rather than the teal brand accent. Text never sits directly on these — see the
+     ink-on-wash rule applied to .stat-value below. */
+  --delay: #fab219;
+  --delay-ink: #7a5200;
+  --delay-soft: #fdf1d6;
+  --missing: #d03b3b;
+  --missing-soft: #fbe6e6;
+  --event: #4a3aa7;
+  --event-soft: #efecfb;
   --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 2px 8px rgba(16, 24, 40, 0.05);
   --radius: 12px;
 }
@@ -367,14 +372,16 @@ main {
 
 .stat-delay {
   background: var(--delay-soft);
+  border-left: 3px solid var(--delay);
 }
 
 .stat-delay .stat-value {
-  color: var(--delay);
+  color: var(--delay-ink);
 }
 
 .stat-missing {
   background: var(--missing-soft);
+  border-left: 3px solid var(--missing);
 }
 
 .stat-missing .stat-value {
