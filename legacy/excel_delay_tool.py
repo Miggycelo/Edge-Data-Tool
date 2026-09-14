@@ -9,6 +9,8 @@ import pandas as pd
 
 from excel_delay_analysis import analyze_excel_delay
 
+Y_AXIS_MAX_MINUTES = 30.0
+
 
 def format_timestamp(value: pd.Timestamp) -> str:
     if pd.isna(value):
@@ -92,7 +94,7 @@ def populate_missing_windows(tree: ttk.Treeview, summary: dict) -> None:
 def plot_delay(summary: dict, data: pd.DataFrame, selected_event_keys: set[tuple]) -> None:
     fig, ax = plt.subplots(figsize=(13, 6))
     ax.plot(data["record_time"], data["delay_minutes"], color="teal", linewidth=1.6, label="Delay")
-    y_max = max(float(data["delay_minutes"].max()), 1.0)
+    y_max = Y_AXIS_MAX_MINUTES
 
     for index, instance in enumerate(summary["instances"], start=1):
         ax.axvspan(instance.start_record_time, instance.end_record_time, color="tomato", alpha=0.18)
@@ -187,7 +189,7 @@ def plot_delay(summary: dict, data: pd.DataFrame, selected_event_keys: set[tuple
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m-%d\n%H:%M", tz=mdates.UTC))
     ax.grid(True, linestyle="--", alpha=0.35)
     ax.legend(loc="upper right")
-    ax.set_ylim(top=y_max * 1.18)
+    ax.set_ylim(bottom=0, top=y_max)
     fig.autofmt_xdate()
     fig.subplots_adjust(top=0.86)
     plt.tight_layout(rect=(0, 0, 1, 0.93))

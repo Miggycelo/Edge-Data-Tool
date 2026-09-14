@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Edge Data Tool</title>
+<link rel="icon" href="favicon.ico" />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<header>
+  <h1>Edge Data Tool</h1>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="converter">Convert JSON &amp; Summaries</button>
+    <button class="tab-btn" data-tab="analyzer">Analyze Excel Delay Report</button>
+  </nav>
+</header>
+
+<main>
+  <!-- TAB 1: JSON -> Excel conversion + per-file delay/missing-data summaries -->
+  <section id="tab-converter" class="tab-panel active">
+    <div class="panel">
+      <h2>Filters</h2>
+      <div class="controls-row">
+        <div class="field">
+          <label for="conv-start-epoch">Start Epoch</label>
+          <input type="text" id="conv-start-epoch" placeholder="optional" />
+        </div>
+        <div class="field">
+          <label for="conv-end-epoch">End Epoch</label>
+          <input type="text" id="conv-end-epoch" placeholder="optional" />
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Event Markers (optional)</h2>
+      <div class="controls-row">
+        <label class="btn" for="conv-event-input">Select Event File</label>
+        <input type="file" id="conv-event-input" accept="application/json" hidden />
+      </div>
+      <div id="conv-event-checks" class="check-grid">
+        <p class="muted">No event file selected.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>JSON Files</h2>
+      <div class="controls-row">
+        <label class="btn btn-primary" for="conv-json-input">Select JSON File(s)</label>
+        <input type="file" id="conv-json-input" accept="application/json" multiple hidden />
+        <button class="btn" id="conv-convert-all">Convert All to Excel</button>
+      </div>
+      <div id="conv-results"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: load a converted workbook and analyze delay/missing-data instances -->
+  <section id="tab-analyzer" class="tab-panel">
+    <div class="panel">
+      <h2>Load &amp; Configure</h2>
+      <div class="controls-row">
+        <label class="btn btn-primary" for="an-file-input">Open Excel File</label>
+        <input type="file" id="an-file-input" accept=".xlsx,.xls" hidden />
+        <div class="field">
+          <label for="an-threshold">Delay threshold (s)</label>
+          <input type="text" id="an-threshold" value="60" />
+        </div>
+        <div class="field">
+          <label for="an-start-epoch">Start Epoch</label>
+          <input type="text" id="an-start-epoch" placeholder="optional" />
+        </div>
+        <div class="field">
+          <label for="an-end-epoch">End Epoch</label>
+          <input type="text" id="an-end-epoch" placeholder="optional" />
+        </div>
+        <button class="btn btn-primary" id="an-plot-btn">Plot Delay Graph</button>
+      </div>
+      <div class="controls-row toggle-row">
+        <span class="toggle-row-label">On the graph, show:</span>
+        <label class="switch-item">
+          <input type="checkbox" id="an-toggle-delays" checked />
+          <span class="swatch swatch-delay"></span> Delay markers
+        </label>
+        <label class="switch-item">
+          <input type="checkbox" id="an-toggle-missing" checked />
+          <span class="swatch swatch-missing"></span> Missing-data markers
+        </label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Summary</h2>
+      <div id="analyzer-summary" class="muted">Load an Excel file to see its delay summary.</div>
+    </div>
+
+    <div class="panel">
+      <h2>Select Events To Display On Graph</h2>
+      <div id="analyzer-event-checks" class="check-grid">
+        <p class="muted">No file loaded.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Delay Instances</h2>
+      <div class="table-wrap">
+        <table id="analyzer-instances">
+          <thead>
+            <tr>
+              <th>Instance</th>
+              <th>Start Delay Record Time</th>
+              <th>End Delay Record Time</th>
+              <th>Start Received Time</th>
+              <th>End Received Time</th>
+              <th>Duration</th>
+              <th>Peak Delay</th>
+              <th>Records</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Missing Data Instances</h2>
+      <div class="table-wrap">
+        <table id="analyzer-missing">
+          <thead>
+            <tr>
+              <th>Instance</th>
+              <th>Previous Record Time</th>
+              <th>Missing Start Time</th>
+              <th>Missing End Time</th>
+              <th>Next Record Time</th>
+              <th>Missing Records</th>
+              <th>Duration</th>
+              <th>Nearby Events</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="chart-modal" class="modal hidden">
+  <div class="modal-content">
+    <button id="chart-modal-close" class="modal-close">&times;</button>
+    <div class="chart-wrap"><canvas id="chart-canvas"></canvas></div>
+    <div class="chart-hint">
+      <span class="legend-chip"><span class="swatch swatch-delay"></span>Delay</span>
+      <span class="legend-chip"><span class="swatch swatch-missing"></span>Missing data</span>
+      <span class="legend-chip"><span class="swatch swatch-event"></span>Event</span>
+      <span class="chart-hint-sep">&middot;</span>
+      Scroll to zoom &middot; Drag to pan &middot; Double-click to reset
+    </div>
+  </div>
+</div>
+
+<script src="libs/xlsx.full.min.js"></script>
+<script src="libs/chart.umd.min.js"></script>
+<script src="libs/luxon.min.js"></script>
+<script src="libs/chartjs-adapter-luxon.umd.min.js"></script>
+<script src="libs/chartjs-plugin-annotation.min.js"></script>
+<script src="libs/hammer.min.js"></script>
+<script src="libs/chartjs-plugin-zoom.min.js"></script>
+<script src="js/eventTags.js"></script>
+<script src="js/dateUtils.js"></script>
+<script src="js/xlsxExport.js"></script>
+<script src="js/summary.js"></script>
+<script src="js/delayAnalysis.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/converterTab.js"></script>
+<script src="js/analyzerTab.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
